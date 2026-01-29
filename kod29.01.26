@@ -1,0 +1,107 @@
+import time
+import random
+
+# Создаем 3x3x3 матрицу
+min_val = 0
+max_val = 100
+
+# 3D матрица
+cube = [[[random.randint(min_val, max_val) for _ in range(3)]
+         for _ in range(3)]
+        for _ in range(3)]
+
+# Обычная матрица
+flat = []
+for i in range(3):
+    for j in range(3):
+        flat.extend(cube[i][j])
+
+print("Сравнение поиска в матрицах")
+print()
+print(f"Создана 3D матрица 3x3x3")
+print(f"Создана обычная матрица из 27 элементов")
+print(f"Числа от {min_val} до {max_val}")
+print(f"Первые 12 значений: {flat[:12]}")
+
+
+# Функции поиска
+def find_3d(mat, num):
+    res = []
+    for i in range(3):
+        for j in range(3):
+            for k in range(3):
+                if mat[i][j][k] == num:
+                    res.append((i, j, k))
+    return res
+
+
+def find_flat(arr, num):
+    res = []
+    for idx, val in enumerate(arr):
+        if val == num:
+            res.append(idx)
+    return res
+
+
+# Ввод числа
+try:
+    target = int(input(f"\nВведите число от {min_val} до {max_val}: "))
+
+    if target < min_val or target > max_val:
+        print(f"Число должно быть от {min_val} до {max_val}")
+    else:
+        print(f"\nПоиск числа {target}")
+        print()
+
+        # Поиск в 3D матрице
+        print("В 3D матрице:")
+        t1 = time.perf_counter()
+        r3d = find_3d(cube, target)
+        t2 = time.perf_counter()
+        t3d = t2 - t1
+
+        print(f"  Найдено: {len(r3d)}")
+        print(f"  Время: {t3d:.10f} сек")
+        if r3d:
+            print(f"  Координаты: {r3d}")
+
+        # Поиск в обычной матрице
+        print("\nВ обычной матрице:")
+        t1 = time.perf_counter()
+        rflat = find_flat(flat, target)
+        t2 = time.perf_counter()
+        tflat = t2 - t1
+
+        print(f"  Найдено: {len(rflat)}")
+        print(f"  Время: {tflat:.10f} сек")
+        if rflat:
+            print(f"  Индексы: {rflat}")
+
+        # Сравнение
+        print("\nСравнение:")
+        print(f"  3D матрица: {t3d:.10f} сек")
+        print(f"  Обычная:    {tflat:.10f} сек")
+
+        if tflat > 0:
+            diff = ((t3d - tflat) / tflat) * 100
+            if diff > 0:
+                print(f"  3D поиск медленнее на {diff:.1f}%")
+            else:
+                print(f"  3D поиск быстрее на {abs(diff):.1f}%")
+
+        # Соответствие
+        if r3d and rflat and len(r3d) == len(rflat):
+            print("\nСоответствие координат и индексов:")
+            for i in range(min(3, len(r3d))):
+                x, y, z = r3d[i]
+                idx = x * 9 + y * 3 + z
+                print(f"  ({x},{y},{z}) -> {idx}")
+
+        # Сколько раз встречается
+        count = flat.count(target)
+        print(f"\nЧисло {target} встречается {count} раз")
+
+except:
+    print("Нужно ввести число")
+
+print("\nГотово")
